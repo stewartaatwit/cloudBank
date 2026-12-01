@@ -42,11 +42,55 @@ def create_account():
 }
     conn.close()
 
+@app.route("/api/accounts/<int:account_id>", methods=["GET"])
+def account_retrieval(account_id):
+    #always get the connection to the database and a cursor to execute SQL queries
+    conn = get_connection()
+    cursor = conn.cursor()
 
+    cursor.execute("SELECT id, customer_name, balance FROM accounts WHERE id= ?",
+                    (account_id,)
+    )
+    #retrieve the row of the result, returns a tuple with the matching records
+    account = cursor.fetchone()
 
+    if account is None:
+        conn.close()
+        return {"error": "Account not found"}, 404
 
+#create a dictionary to hold account data from tuple (id, clientname, balance)
+    account_data= {
+        "id" : account[0],
+        "customer_name" : account[1],
+        "balance" : account[2]
+    }
+
+    conn.close()
+    return account_data
+
+@app.route("/api/accounts/<int:account_id>/deposit", methods=["POST"])
+def deposit(account_id):
+    #need to get the data from the request body, in json format
+    #in dictionary format
+    data = request.get_json() 
+
+    #if data is empty or if the key word amount is not in the dictionary
+    if data is None or "amount" not in data:
+        return {"error": "Amount is required"}, 400
+
+    amount = data["amount"]
+
+    #if the amount is not an int or float OR if its a boolean value
+    #python treats booleans as a subclass for ints so we would want to check and exclude this
+    if not isinstance(amount, (int, float)) or isinstance(amount,bool):
+        return {"error": "Deposit amount must be a valid number"}, 400
+
+    if amount<=0:
+        return{"error": "Deposit amount must be greater than zero"}, 400
 create_table() 
 create_transactions_table()
+
+
 
 #starts server with Flask.
 # debug is used for enabling helpful errors + automatic reloading when code changes
