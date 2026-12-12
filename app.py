@@ -87,6 +87,13 @@ def deposit(account_id):
 
     if amount<=0:
         return{"error": "Deposit amount must be greater than zero"}, 400
+
+        conn= get_connection()
+        cursor = conn.cursor()
+
+        cursor.execute("SELECT id FROM accounts WHERE id =?", (account_id,)
+                       
+                       )
 create_table() 
 create_transactions_table()
 
