@@ -87,13 +87,36 @@ def deposit(account_id):
 
     if amount<=0:
         return{"error": "Deposit amount must be greater than zero"}, 400
-
+        #get connection from database
         conn= get_connection()
         cursor = conn.cursor()
 
         cursor.execute("SELECT id FROM accounts WHERE id =?", (account_id,)
                        
                        )
+        
+        #fetch the result which will be a tuple
+        account = cursor.fetchone()
+
+    #if account does not exist, close the connection
+        if account is None:
+            conn.close()
+            return {"error" : "Account not found"}, 400
+
+        #continue with valide account
+
+        cursor.execute("UPDATE accounts SET balance = balance + ? WHERE id = ?", (amount, account_id)
+                                                                                  )
+
+        #save these changes permanently to the database
+        conn.commit()
+
+        #having a record of the transaction is important for tracking and auditing purposes
+        cursor.execute(
+            "INSERT INTO transactions (account_id, transaction_type, amount) VALUES (?,?,?)", (account_id, "deposit", amount))
+
+        conn.commit()
+        conn.close()
 create_table() 
 create_transactions_table()
 
