@@ -88,35 +88,57 @@ def deposit(account_id):
     if amount<=0:
         return{"error": "Deposit amount must be greater than zero"}, 400
         #get connection from database
-        conn= get_connection()
-        cursor = conn.cursor()
+    conn= get_connection()
+    cursor = conn.cursor()
 
-        cursor.execute("SELECT id FROM accounts WHERE id =?", (account_id,)
-                       
-                       )
+    cursor.execute("SELECT id FROM accounts WHERE id =?", (account_id,)  )
         
         #fetch the result which will be a tuple
-        account = cursor.fetchone()
+    account = cursor.fetchone()
 
     #if account does not exist, close the connection
-        if account is None:
-            conn.close()
-            return {"error" : "Account not found"}, 400
+    if account is None:
+        conn.close()
+        return {"error" : "Account not found"}, 404
 
         #continue with valide account
 
-        cursor.execute("UPDATE accounts SET balance = balance + ? WHERE id = ?", (amount, account_id)
+    cursor.execute("UPDATE accounts SET balance = balance + ? WHERE id = ?", (amount, account_id)
                                                                                   )
 
         #save these changes permanently to the database
-        conn.commit()
+    conn.commit()
 
         #having a record of the transaction is important for tracking and auditing purposes
-        cursor.execute(
-            "INSERT INTO transactions (account_id, transaction_type, amount) VALUES (?,?,?)", (account_id, "deposit", amount))
+    cursor.execute(
 
-        conn.commit()
-        conn.close()
+        "INSERT INTO transactions (account_id, transaction_type, amount) VALUES (?,?,?)", (account_id, "deposit", amount))
+
+    conn.commit()
+        #show balance after deposit
+    cursor.execute("SELECT balance FROM accounts WHERE id = ?", (account_id,))
+
+        #tuple is returned, we want the first element of it which is the balance
+    updated_balance = cursor.fetchone()[0]
+
+    conn.close()
+
+        #after we have deposited everything, we need to send back a confirmation
+    success_message= "Deposit successful, balance is updated"
+
+    response = {
+
+       "success_msg": success_message,
+       "account_id": account_id,
+       "updated_balance": updated_balance
+        }
+
+
+    return response, 200
+
+        
+
+
 create_table() 
 create_transactions_table()
 
