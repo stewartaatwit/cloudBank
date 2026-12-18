@@ -135,8 +135,15 @@ def deposit(account_id):
 
 
     return response, 200
+@app.route("/api/accounts/<int:account_id>/withdraw", methods= ["POST"])
+def withdraw(account_id):
+    data =request.get_json()
+    if data is None or "amount" not in data:
+        return {"error": "Amount is required"}
 
         
+
+
 
 
 create_table() 
