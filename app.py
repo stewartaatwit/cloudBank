@@ -78,12 +78,14 @@ def deposit(account_id):
     if data is None or "amount" not in data:
         return {"error": "Amount is required"}, 400
 
-    amount = data["amount"]
+   
 
     #if the amount is not an int or float OR if its a boolean value
     #python treats booleans as a subclass for ints so we would want to check and exclude this
-    if not isinstance(amount, (int, float)) or isinstance(amount,bool):
+    if not isinstance(data["amount"], (int, float)) or isinstance(data["amount"], bool):
         return {"error": "Deposit amount must be a valid number"}, 400
+
+    amount = data["amount"]
 
     if amount<=0:
         return{"error": "Deposit amount must be greater than zero"}, 400
@@ -124,27 +126,82 @@ def deposit(account_id):
     conn.close()
 
         #after we have deposited everything, we need to send back a confirmation
-    success_message= "Deposit successful, balance is updated"
+   
 
     response = {
 
-       "success_msg": success_message,
+       "success_msg":  "Deposit successful, balance is updated",
        "account_id": account_id,
        "updated_balance": updated_balance
         }
 
 
     return response, 200
+
 @app.route("/api/accounts/<int:account_id>/withdraw", methods= ["POST"])
 def withdraw(account_id):
     data =request.get_json()
     if data is None or "amount" not in data:
         return {"error": "Amount is required"}
 
+   
+    #is amount valid? check if its a num and greater than 0
+
+    if not isinstance( data["amount"], (int, float)) or isinstance(data["amount"], bool):
+        return {"error": "Withdrawal amount must be a valid number"}, 400
+
+    if  data["amount"] <=0:
+        return {"error": "Withdrawal amount must be greater than zero"}, 400
+
+    amount_w = data["amount"]
+
+    #check if account exists
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT id FROM accounts WHERE id= ?", (account_id,))
+
+    #fetch the tuple result
+
+    account = cursor.fetchone()
+
+    if account is None:
+        conn.close()
+        return {"error": "Account not found"}, 404
+
+    #do we have enough balance to withdraw?
+    cursor.execute("SELECT balance FROM accounts WHERE id= ?", (account_id,))
+
+    #grab balance from tuple result, close conn to database if funds insufficient
+    account_balance = cursor.fetchone()[0]
+    if account_balance < amount_w:
+        conn.close()
+        return {"error": "Insufficient funds"}, 400
+
+    #if we have enough funds lets update the balance, commit changes
+    cursor.execute("UPDATE accounts SET balance = balance - ? WHERE id = ?", (amount_w, account_id
+    ))
+    conn.commit()
+
+    #record transanction in transactions table
+    cursor.execute("INSERT INTO transactions (account_id, transaction_type, amount) VALUES (?, ?, ?)", (account_id, "withdrawal", amount_w))
+    conn.commit()
+
+    #show updated balance after withdrawal
+    cursor.execute("SELECT balance FROM accounts WHERE id= ?" (account_id,))
+
+    updated_balance = cursor.fetchone()[0]
+
+    conn.close()
+
+    response = {
+        "success_message": "Withdrawal successful, balance is updated",
+        "account_id": account_id,
+        "updated_balance": updated_balance
+    }
+
+    return response, 200
         
-
-
-
 
 create_table() 
 create_transactions_table()
