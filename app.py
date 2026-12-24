@@ -14,7 +14,7 @@ app = Flask (__name__)
 #handles a get request, creating an endpoint
 @app.route("/api/health", methods=["GET"])
 def health_check():
-    return {"status": "CloudBank is running!"}
+    return {"status": "CloudBank is running!"}, 200
 
 @app.route("/api/accounts", methods= ["POST"])
 #creates a new account in the database
@@ -142,7 +142,7 @@ def deposit(account_id):
 def withdraw(account_id):
     data =request.get_json()
     if data is None or "amount" not in data:
-        return {"error": "Amount is required"}
+        return {"error": "Amount is required"}, 400
 
    
     #is amount valid? check if its a num and greater than 0
@@ -188,7 +188,7 @@ def withdraw(account_id):
     conn.commit()
 
     #show updated balance after withdrawal
-    cursor.execute("SELECT balance FROM accounts WHERE id= ?" (account_id,))
+    cursor.execute("SELECT balance FROM accounts WHERE id= ?", (account_id,))
 
     updated_balance = cursor.fetchone()[0]
 
