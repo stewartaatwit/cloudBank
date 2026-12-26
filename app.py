@@ -36,10 +36,11 @@ def create_account():
     )
     conn.commit()
     return {
-    "message": "Account created successfully",
-    "account_id": cursor.lastrowid,
-    "customer_name": data["customer_name"]
-}
+        "message": "Account created successfully",
+        "account_id": cursor.lastrowid,
+        "customer_name": data["customer_name"]
+
+    }, 201
     conn.close()
 
 @app.route("/api/accounts/<int:account_id>", methods=["GET"])
