@@ -28,3 +28,19 @@ def test_create_account():
     assert "account_id" in response.json 
     #if the account id exist, is it an integer
     assert isinstance(response.json["account_id"], int)
+
+    #check if the id produces an actual row in the database
+    test_account_id =response.json["account_id"]
+    conn = get_connection()
+    cursor = conn.cursor()
+    cursor.execute("SELECT * FROM accounts WHERE id= ?", (test_account_id,))
+    #get the first row of the result
+    account = cursor.fetchone() 
+    conn.close()
+
+    #test if the account exists 
+    assert account is not None
+    assert account["id"] == test_account_id
+    assert account["customer_name"] == "Test Customer"
+
+
