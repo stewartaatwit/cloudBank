@@ -24,3 +24,7 @@ def test_create_account():
     assert response.status_code == 201
     assert response.json["message"] == "Account created successfully"
     assert response.json["customer_name"] == "Test Customer"
+    #check if the account_id key exists in the response
+    assert "account_id" in response.json 
+    #if the account id exist, is it an integer
+    assert isinstance(response.json["account_id"], int)
