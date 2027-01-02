@@ -29,7 +29,7 @@ def test_create_account():
     #if the account id exist, is it an integer
     assert isinstance(response.json["account_id"], int)
 
-    #check if the id produces an actual row in the database
+    #check if the id saves an actual row
     test_account_id =response.json["account_id"]
     conn = get_connection()
     cursor = conn.cursor()
